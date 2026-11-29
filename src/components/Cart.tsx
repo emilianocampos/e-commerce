@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, Tag, ArrowRight, Crown, Check, X, Sparkles, HelpCircle, ShieldCheck, CreditCard } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
+import { FLAT_SHIPPING_RATE_ARS } from '@/lib/shipping';
 import { CheckoutButton } from './CheckoutButton';
 import { validateVipCard } from '@/actions/vip';
 import { validateDiscountCode } from '@/actions/settings';
@@ -176,7 +177,9 @@ export function Cart() {
     };
   });
 
-  const totalAmount = Math.max(0, subtotalAmount - promoDiscountAmount - couponDiscountAmount - vipDiscountAmount);
+  const productsTotal = Math.max(0, subtotalAmount - promoDiscountAmount - couponDiscountAmount - vipDiscountAmount);
+  const shippingCost = items.length > 0 ? FLAT_SHIPPING_RATE_ARS : 0;
+  const totalAmount = productsTotal + shippingCost;
 
   return (
     <div className={styles.container}>
@@ -453,6 +456,11 @@ export function Cart() {
                 <span>-{formatCurrency(vipDiscountAmount)}</span>
               </div>
             )}
+
+            <div className={styles.summaryRow}>
+              <span className={styles.summaryLabel}>Envío (Tarifa fija)</span>
+              <span className={styles.summaryValue}>{formatCurrency(shippingCost)}</span>
+            </div>
           </div>
           
           <hr className={styles.summaryDivider} />

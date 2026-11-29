@@ -2,6 +2,7 @@
 
 import { Preference } from 'mercadopago';
 import { mpClient } from '@/lib/mercadopago';
+import { FLAT_SHIPPING_RATE_ARS } from '@/lib/shipping';
 import { createClient, createAdminClient } from '@/lib/supabase-server';
 import { getSiteUrl } from '@/lib/site-url';
 
@@ -217,7 +218,8 @@ export async function createCheckoutPreference(
       });
     }
 
-    const totalAmount = items.reduce((acc, item) => acc + (item.unit_price * item.quantity), 0);
+    const productsTotal = items.reduce((acc, item) => acc + (item.unit_price * item.quantity), 0);
+    const totalAmount = productsTotal + FLAT_SHIPPING_RATE_ARS;
     const { data: order, error: orderError } = await supabase
       .from('orders')
       .insert({
@@ -262,6 +264,10 @@ export async function createCheckoutPreference(
     const preferencePayload = {
       body: {
         items,
+        shipments: {
+          cost: FLAT_SHIPPING_RATE_ARS,
+          mode: 'not_specified',
+        },
         payer: {
           email: user.email,
         },

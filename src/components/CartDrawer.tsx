@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Minus, Plus, Trash2, X, ShoppingBag } from 'lucide-react';
 import { Button } from './Button';
 import { formatCurrency } from '@/lib/utils';
+import { FLAT_SHIPPING_RATE_ARS } from '@/lib/shipping';
 import { CheckoutButton } from './CheckoutButton';
 import { showToast } from 'nextjs-toast-notify';
 import { useEffect } from 'react';
@@ -29,20 +30,20 @@ export function CartDrawer() {
   return (
     <div className="relative z-[100]" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
       {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity" 
-        aria-hidden="true" 
+      <div
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+        aria-hidden="true"
         onClick={closeCart}
       />
 
       <div className="fixed inset-0 overflow-hidden">
         <div className="absolute inset-0 overflow-hidden">
           <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10 sm:pl-16">
-            
+
             {/* Drawer Panel */}
             <div className="pointer-events-auto w-screen max-w-md transform transition-transform duration-500 ease-in-out sm:duration-700 translate-x-0">
               <div className="flex h-full flex-col overflow-y-scroll bg-white shadow-2xl">
-                
+
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-6 border-b border-zinc-100">
                   <h2 className="text-xl font-bold text-zinc-900" id="slide-over-title">Tu Carrito</h2>
@@ -81,12 +82,12 @@ export function CartDrawer() {
                         <li key={`${item.product.id}-${item.selectedSize}-${item.selectedColor || ''}`} className="flex py-6">
                           <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-zinc-100 bg-zinc-50">
                             {item.product.image ? (
-                              <Image 
-                                src={item.product.image} 
-                                alt={item.product.title} 
-                                fill 
-                                unoptimized 
-                                className="object-cover object-center" 
+                              <Image
+                                src={item.product.image}
+                                alt={item.product.title}
+                                fill
+                                unoptimized
+                                className="object-cover object-center"
                               />
                             ) : (
                               <div className="flex h-full w-full items-center justify-center text-xs text-zinc-400">Sin imagen</div>
@@ -113,7 +114,7 @@ export function CartDrawer() {
                               </div>
                             </div>
                             <div className="flex flex-1 items-end justify-between text-sm">
-                              
+
                               <div className="flex items-center rounded-lg border border-zinc-200 p-1">
                                 <button
                                   onClick={() => decreaseQuantity(item.product.id, item.selectedSize, item.selectedColor)}
@@ -159,9 +160,19 @@ export function CartDrawer() {
                 {/* Footer (Total & Checkout) */}
                 {items.length > 0 && (
                   <div className="border-t border-zinc-100 bg-zinc-50 px-6 py-6">
-                    <div className="flex justify-between text-base font-medium text-zinc-900">
-                      <p>Subtotal</p>
-                      <p>{formatCurrency(total())}</p>
+                    <div className="space-y-1.5 text-sm text-zinc-700">
+                      <div className="flex justify-between">
+                        <p>Subtotal</p>
+                        <p>{formatCurrency(total())}</p>
+                      </div>
+                      <div className="flex justify-between">
+                        <p>Envío (Tarifa fija)</p>
+                        <p>{formatCurrency(FLAT_SHIPPING_RATE_ARS)}</p>
+                      </div>
+                      <div className="flex justify-between text-base font-bold text-zinc-900 pt-2 border-t border-zinc-200">
+                        <p>Total</p>
+                        <p>{formatCurrency(total() + FLAT_SHIPPING_RATE_ARS)}</p>
+                      </div>
                     </div>
 
                     <div className="mt-6">

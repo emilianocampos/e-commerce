@@ -10,6 +10,7 @@ import { ProductReviews } from '@/components/ProductReviews';
 import { ProductGallery } from './ProductGallery';
 import { ProductPurchaseSection } from './ProductPurchaseSection';
 import { getSiteUrl } from '@/lib/site-url';
+import { FLAT_SHIPPING_RATE_ARS } from '@/lib/shipping';
 import { MetaViewContentTracker } from '@/components/MetaEcommerceTrackers';
 
 export const revalidate = 60;
@@ -178,7 +179,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         '@type': 'OfferShippingDetails',
         shippingRate: {
           '@type': 'MonetaryAmount',
-          value: '0',
+          value: String(FLAT_SHIPPING_RATE_ARS),
           currency: 'ARS',
         },
         shippingDestination: {
