@@ -151,6 +151,7 @@ export default async function RootLayout({
         {googleSiteVerification && (
           <meta name="google-site-verification" content={googleSiteVerification} />
         )}
+        <meta name="facebook-domain-verification" content="bgr660n7szyrpdwvv5uk4x1641fs3h" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
