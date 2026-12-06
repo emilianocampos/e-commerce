@@ -84,3 +84,31 @@ export async function requireAdmin() {
   // 4. Si pasa la verificación, devolvemos el perfil del administrador
   return profile;
 }
+
+const DEFAULT_SUPER_ADMIN_EMAILS = ['emicampos1268@gmail.com'];
+
+export function isSuperAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const envEmails = (process.env.SUPER_ADMIN_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const allowed = new Set([...DEFAULT_SUPER_ADMIN_EMAILS, ...envEmails]);
+  return allowed.has(email.trim().toLowerCase());
+}
+
+export const isSuperAdmin = cache(async (): Promise<boolean> => {
+  const user = await getUser();
+  if (!user || !isSuperAdminEmail(user.email)) return false;
+  const profile = await getProfile();
+  return profile?.role === 'admin';
+});
+
+export async function requireSuperAdmin() {
+  const user = await getUser();
+  const profile = await getProfile();
+  if (!user || !profile || profile.role !== 'admin' || !isSuperAdminEmail(user.email)) {
+    throw new Error('Forbidden: Super Admin only');
+  }
+  return { user, profile };
+}

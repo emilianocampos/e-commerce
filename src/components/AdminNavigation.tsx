@@ -19,9 +19,11 @@ import {
   Crown,
   ChevronRight,
   ShieldCheck,
+  KeyRound,
+  ShieldAlert,
 } from 'lucide-react';
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/productos', label: 'Productos', icon: Package },
   { href: '/admin/crear', label: 'Crear Producto', icon: PlusCircle },
@@ -33,12 +35,28 @@ const NAV_ITEMS = [
   { href: '/admin/categorias', label: 'Categorías', icon: FolderTree },
   { href: '/admin/qr', label: 'Código QR', icon: QrCode, badge: 'Nuevo' },
   { href: '/admin/personalizar', label: 'Personalizar Web', icon: Palette, highlight: true },
+  { href: '/admin/seguridad', label: 'Seguridad', icon: KeyRound },
 ];
 
-export function AdminNavigation({ children, themeMode = 'light' }: { children: React.ReactNode; themeMode?: string }) {
+export function AdminNavigation({
+  children,
+  themeMode = 'light',
+  isSuperAdmin = false,
+}: {
+  children: React.ReactNode;
+  themeMode?: string;
+  isSuperAdmin?: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const isDark = themeMode === 'dark';
+
+  const NAV_ITEMS = isSuperAdmin
+    ? [
+      ...BASE_NAV_ITEMS,
+      { href: '/admin/super-admin', label: 'Super Admin', icon: ShieldAlert, badge: 'SUPER', highlight: true },
+    ]
+    : BASE_NAV_ITEMS;
 
   const toggleMenu = () => setIsOpen((prev) => !prev);
   const closeMenu = () => setIsOpen(false);
@@ -81,11 +99,10 @@ export function AdminNavigation({ children, themeMode = 'light' }: { children: R
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 ${
-                  isActive
+                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 ${isActive
                     ? (isDark ? 'bg-emerald-500 text-zinc-950 font-bold shadow-xs' : 'bg-blue-600 text-white font-bold shadow-xs')
                     : (isDark ? 'bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:bg-zinc-800' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100')
-                }`}
+                  }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{item.label}</span>
@@ -128,11 +145,10 @@ export function AdminNavigation({ children, themeMode = 'light' }: { children: R
                     key={item.href}
                     href={item.href}
                     onClick={closeMenu}
-                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
-                      isActive
+                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${isActive
                         ? (isDark ? 'bg-emerald-500 text-zinc-950 font-bold shadow-md' : 'bg-blue-50 text-blue-600 font-bold shadow-xs')
                         : (isDark ? 'text-zinc-300 hover:bg-zinc-900 hover:text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900')
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <Icon className={`w-4 h-4 ${isActive ? (isDark ? 'text-zinc-950' : 'text-blue-600') : (isDark ? 'text-zinc-400' : 'text-slate-400')}`} />
@@ -141,11 +157,10 @@ export function AdminNavigation({ children, themeMode = 'light' }: { children: R
 
                     {item.badge && (
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                          isActive
+                        className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${isActive
                             ? (isDark ? 'bg-zinc-950 text-emerald-400' : 'bg-blue-600 text-white')
                             : (isDark ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-blue-100 text-blue-700')
-                        }`}
+                          }`}
                       >
                         {item.badge}
                       </span>
@@ -169,16 +184,14 @@ export function AdminNavigation({ children, themeMode = 'light' }: { children: R
 
       {/* SIDEBAR FLOTANTE REDONDEADA PARA DESKTOP */}
       <aside className="hidden md:flex flex-col w-64 p-4 shrink-0">
-        <div className={`flex flex-col h-full rounded-3xl shadow-sm border transition-all ${
-          isDark 
-            ? 'bg-zinc-900/90 border-zinc-800 text-white' 
+        <div className={`flex flex-col h-full rounded-3xl shadow-sm border transition-all ${isDark
+            ? 'bg-zinc-900/90 border-zinc-800 text-white'
             : 'bg-white border-slate-200/80 text-slate-800'
-        }`}>
+          }`}>
           {/* Header del Sidebar */}
           <div className={`p-5 flex items-center gap-3 border-b ${isDark ? 'border-zinc-800' : 'border-slate-100'}`}>
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs shrink-0 ${
-              isDark ? 'bg-zinc-800 border border-zinc-700 text-emerald-400' : 'bg-blue-50 border border-blue-100 text-blue-600'
-            }`}>
+            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs shrink-0 ${isDark ? 'bg-zinc-800 border border-zinc-700 text-emerald-400' : 'bg-blue-50 border border-blue-100 text-blue-600'
+              }`}>
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -196,35 +209,32 @@ export function AdminNavigation({ children, themeMode = 'light' }: { children: R
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
-                    isActive
-                      ? (isDark 
-                          ? 'bg-zinc-800 text-white shadow-xs font-bold border border-zinc-700' 
-                          : 'bg-blue-50 text-blue-600 shadow-xs font-bold border border-blue-100')
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${isActive
+                      ? (isDark
+                        ? 'bg-zinc-800 text-white shadow-xs font-bold border border-zinc-700'
+                        : 'bg-blue-50 text-blue-600 shadow-xs font-bold border border-blue-100')
                       : item.highlight
-                      ? (isDark 
-                          ? 'bg-emerald-950/40 text-emerald-300 border border-emerald-800/60 hover:bg-emerald-900/50' 
+                        ? (isDark
+                          ? 'bg-emerald-950/40 text-emerald-300 border border-emerald-800/60 hover:bg-emerald-900/50'
                           : 'bg-slate-50 text-slate-700 border border-slate-200/60 hover:bg-blue-50/50 hover:text-blue-600')
-                      : (isDark 
-                          ? 'text-zinc-400 hover:text-white hover:bg-zinc-800/60' 
+                        : (isDark
+                          ? 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
                           : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50')
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 transition-colors ${
-                      isActive 
-                        ? (isDark ? 'text-emerald-400' : 'text-blue-600') 
+                    <Icon className={`w-4 h-4 transition-colors ${isActive
+                        ? (isDark ? 'text-emerald-400' : 'text-blue-600')
                         : (isDark ? 'text-zinc-500' : 'text-slate-400')
-                    }`} />
+                      }`} />
                     <span>{item.label}</span>
                   </div>
 
                   {item.badge && (
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                      isActive 
-                        ? (isDark ? 'bg-zinc-700 text-white' : 'bg-blue-600 text-white') 
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${isActive
+                        ? (isDark ? 'bg-zinc-700 text-white' : 'bg-blue-600 text-white')
                         : (isDark ? 'bg-zinc-800 text-zinc-300' : 'bg-slate-100 text-slate-600')
-                    }`}>
+                      }`}>
                       {item.badge}
                     </span>
                   )}
@@ -237,9 +247,8 @@ export function AdminNavigation({ children, themeMode = 'light' }: { children: R
           <div className={`p-4 border-t text-center ${isDark ? 'border-zinc-800' : 'border-slate-100'}`}>
             <Link
               href="/"
-              className={`block text-xs font-semibold hover:underline ${
-                isDark ? 'text-zinc-400 hover:text-emerald-400' : 'text-slate-500 hover:text-blue-600'
-              }`}
+              className={`block text-xs font-semibold hover:underline ${isDark ? 'text-zinc-400 hover:text-emerald-400' : 'text-slate-500 hover:text-blue-600'
+                }`}
             >
               &larr; Ir a la Tienda
             </Link>
@@ -248,9 +257,8 @@ export function AdminNavigation({ children, themeMode = 'light' }: { children: R
       </aside>
 
       {/* CONTENIDO PRINCIPAL ADAPTABLE */}
-      <main className={`flex-1 p-4 sm:p-6 lg:p-8 min-w-0 max-w-full overflow-x-hidden ${
-        isDark ? 'bg-zinc-950 text-white' : 'bg-[#f1f4f9] text-slate-900'
-      }`}>
+      <main className={`flex-1 p-4 sm:p-6 lg:p-8 min-w-0 max-w-full overflow-x-hidden ${isDark ? 'bg-zinc-950 text-white' : 'bg-[#f1f4f9] text-slate-900'
+        }`}>
         {children}
       </main>
     </div>
