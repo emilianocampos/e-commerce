@@ -5,13 +5,35 @@ import Image from 'next/image';
 import { Minus, Plus, Trash2, X, ShoppingBag } from 'lucide-react';
 import { Button } from './Button';
 import { formatCurrency } from '@/lib/utils';
-import { FLAT_SHIPPING_RATE_ARS } from '@/lib/shipping';
+import { FLAT_SHIPPING_RATE_ARS, isTrelewLocation, ShippingLocation } from '@/lib/shipping';
+import { createClient } from '@/lib/supabase-client';
 import { CheckoutButton } from './CheckoutButton';
 import { showToast } from 'nextjs-toast-notify';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export function CartDrawer() {
   const { items, removeItem, increaseQuantity, decreaseQuantity, subtotal, total, isOpen, closeCart } = useCartStore();
+  const [userLocation, setUserLocation] = useState<ShippingLocation | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (typeof document === 'undefined' || !document.cookie.includes('-auth-token')) return;
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return;
+      supabase
+        .from('profiles')
+        .select('localidad, ciudad, codigo_postal, postal_code')
+        .eq('id', user.id)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (data) setUserLocation(data);
+        });
+    });
+  }, [isOpen]);
+
+  const isTrelew = isTrelewLocation(userLocation);
+  const shippingCost = isTrelew ? 0 : FLAT_SHIPPING_RATE_ARS;
 
   // Prevent scrolling when drawer is open
   useEffect(() => {
@@ -166,12 +188,14 @@ export function CartDrawer() {
                         <p>{formatCurrency(total())}</p>
                       </div>
                       <div className="flex justify-between">
-                        <p>Envío (Tarifa fija)</p>
-                        <p>{formatCurrency(FLAT_SHIPPING_RATE_ARS)}</p>
+                        <p>{isTrelew ? 'Envío (Trelew)' : 'Envío (Gratis en Trelew)'}</p>
+                        <p className={isTrelew ? 'font-bold text-emerald-600' : ''}>
+                          {isTrelew ? 'GRATIS' : formatCurrency(shippingCost)}
+                        </p>
                       </div>
                       <div className="flex justify-between text-base font-bold text-zinc-900 pt-2 border-t border-zinc-200">
                         <p>Total</p>
-                        <p>{formatCurrency(total() + FLAT_SHIPPING_RATE_ARS)}</p>
+                        <p>{formatCurrency(total() + shippingCost)}</p>
                       </div>
                     </div>
 

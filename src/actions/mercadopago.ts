@@ -2,7 +2,7 @@
 
 import { Preference } from 'mercadopago';
 import { mpClient } from '@/lib/mercadopago';
-import { FLAT_SHIPPING_RATE_ARS } from '@/lib/shipping';
+import { getShippingCostForLocation } from '@/lib/shipping';
 import { createClient, createAdminClient } from '@/lib/supabase-server';
 import { getSiteUrl } from '@/lib/site-url';
 
@@ -132,7 +132,7 @@ export async function createCheckoutPreference(
         let codesList: { code: string; percentage: number }[] = [];
         if (storeSettings.discount_codes) {
           if (typeof storeSettings.discount_codes === 'string') {
-            try { codesList = JSON.parse(storeSettings.discount_codes); } catch (e) {}
+            try { codesList = JSON.parse(storeSettings.discount_codes); } catch (e) { }
           } else if (Array.isArray(storeSettings.discount_codes)) {
             codesList = storeSettings.discount_codes;
           }
@@ -208,7 +208,11 @@ export async function createCheckoutPreference(
     }
 
     // 1. Crear la orden en estado "pending" antes de ir a MP
-    const { data: profile } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle();
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('id, localidad, ciudad, codigo_postal, postal_code')
+      .eq('id', user.id)
+      .maybeSingle();
     if (!profile) {
       const adminClient = createAdminClient();
       await adminClient.from('profiles').insert({
@@ -218,8 +222,9 @@ export async function createCheckoutPreference(
       });
     }
 
+    const shippingCost = getShippingCostForLocation(profile);
     const productsTotal = items.reduce((acc, item) => acc + (item.unit_price * item.quantity), 0);
-    const totalAmount = productsTotal + FLAT_SHIPPING_RATE_ARS;
+    const totalAmount = productsTotal + shippingCost;
     const { data: order, error: orderError } = await supabase
       .from('orders')
       .insert({
@@ -242,16 +247,16 @@ export async function createCheckoutPreference(
 
     // 2. Insertar los items de la orden
     const orderItemsToInsert = cartItems.map(cartItem => {
-       const p = products.find(prod => prod.id === cartItem.productId);
-       return {
-         order_id: order.id,
-         product_id: cartItem.productId,
-         selected_size: (cartItem.selectedSize && cartItem.selectedSize !== 'Único') ? cartItem.selectedSize : '',
-         quantity: cartItem.quantity,
-         unit_price: p?.price || 0
-       };
+      const p = products.find(prod => prod.id === cartItem.productId);
+      return {
+        order_id: order.id,
+        product_id: cartItem.productId,
+        selected_size: (cartItem.selectedSize && cartItem.selectedSize !== 'Único') ? cartItem.selectedSize : '',
+        quantity: cartItem.quantity,
+        unit_price: p?.price || 0
+      };
     });
-    
+
     await supabase.from('order_items').insert(orderItemsToInsert);
 
     const isHttps = siteUrl.startsWith('https://');
@@ -264,10 +269,14 @@ export async function createCheckoutPreference(
     const preferencePayload = {
       body: {
         items,
-        shipments: {
-          cost: FLAT_SHIPPING_RATE_ARS,
-          mode: 'not_specified',
-        },
+        ...(shippingCost > 0
+          ? {
+            shipments: {
+              cost: shippingCost,
+              mode: 'not_specified',
+            },
+          }
+          : {}),
         payer: {
           email: user.email,
         },

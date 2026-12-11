@@ -44,8 +44,8 @@ export default function EnviosPage() {
 
           <h2 className="text-2xl font-bold text-zinc-900 mt-8 mb-4">Costos de Envío</h2>
           <p className="mb-4">
-            Contamos con una <strong>tarifa fija de envío de $6.500 ARS</strong> para envíos a todo el país a través de <strong>Correo Argentino</strong>, que se suma automáticamente en el carrito y al momento de finalizar la compra (Checkout).
-            Periódicamente ofrecemos promociones de <strong>Envío Gratis</strong> superando un monto mínimo de compra, las cuales serán anunciadas en nuestra página principal.
+            En <strong>Trelew (Chubut)</strong> el <strong>envío es GRATIS ($0)</strong>. Para el resto del país contamos con una <strong>tarifa fija de envío de $6.500 ARS</strong> a través de <strong>Correo Argentino</strong>, que se calcula automáticamente en el carrito y al finalizar la compra (Checkout) según tu localidad.
+            Periódicamente ofrecemos promociones de <strong>Envío Gratis</strong> a todo el país superando un monto mínimo de compra, las cuales serán anunciadas en nuestra página principal.
           </p>
 
           <h2 className="text-2xl font-bold text-zinc-900 mt-8 mb-4">Seguimiento de tu Paquete</h2>

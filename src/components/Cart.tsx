@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useCartStore } from '@/store/cartStore';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, Tag, ArrowRight, Crown, Check, X, Sparkles, HelpCircle, ShieldCheck, CreditCard } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
-import { FLAT_SHIPPING_RATE_ARS } from '@/lib/shipping';
+import { FLAT_SHIPPING_RATE_ARS, isTrelewLocation, ShippingLocation } from '@/lib/shipping';
+import { createClient } from '@/lib/supabase-client';
 import { CheckoutButton } from './CheckoutButton';
 import { validateVipCard } from '@/actions/vip';
 import { validateDiscountCode } from '@/actions/settings';
@@ -36,6 +37,23 @@ export function Cart() {
 
   // Transfer Promo State (10% descuento por transferencia)
   const [isTransferPromo, setIsTransferPromo] = useState(true);
+  const [userLocation, setUserLocation] = useState<ShippingLocation | null>(null);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || !document.cookie.includes('-auth-token')) return;
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return;
+      supabase
+        .from('profiles')
+        .select('localidad, ciudad, codigo_postal, postal_code')
+        .eq('id', user.id)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (data) setUserLocation(data);
+        });
+    });
+  }, []);
 
   if (items.length === 0) {
     return (
@@ -178,7 +196,8 @@ export function Cart() {
   });
 
   const productsTotal = Math.max(0, subtotalAmount - promoDiscountAmount - couponDiscountAmount - vipDiscountAmount);
-  const shippingCost = items.length > 0 ? FLAT_SHIPPING_RATE_ARS : 0;
+  const isTrelew = isTrelewLocation(userLocation);
+  const shippingCost = items.length > 0 ? (isTrelew ? 0 : FLAT_SHIPPING_RATE_ARS) : 0;
   const totalAmount = productsTotal + shippingCost;
 
   return (
@@ -458,8 +477,12 @@ export function Cart() {
             )}
 
             <div className={styles.summaryRow}>
-              <span className={styles.summaryLabel}>Envío (Tarifa fija)</span>
-              <span className={styles.summaryValue}>{formatCurrency(shippingCost)}</span>
+              <span className={styles.summaryLabel}>
+                {isTrelew ? 'Envío (Trelew)' : 'Envío (Tarifa fija — Gratis en Trelew)'}
+              </span>
+              <span className={isTrelew ? 'font-bold text-emerald-500' : styles.summaryValue}>
+                {isTrelew ? 'GRATIS' : formatCurrency(shippingCost)}
+              </span>
             </div>
           </div>
           
