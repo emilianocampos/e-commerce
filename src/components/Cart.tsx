@@ -196,8 +196,9 @@ export function Cart() {
   });
 
   const productsTotal = Math.max(0, subtotalAmount - promoDiscountAmount - couponDiscountAmount - vipDiscountAmount);
+  const hasLocation = Boolean(userLocation?.localidad || userLocation?.ciudad || userLocation?.codigo_postal || userLocation?.postal_code);
   const isTrelew = isTrelewLocation(userLocation);
-  const shippingCost = items.length > 0 ? (isTrelew ? 0 : FLAT_SHIPPING_RATE_ARS) : 0;
+  const shippingCost = items.length > 0 && hasLocation && !isTrelew ? FLAT_SHIPPING_RATE_ARS : 0;
   const totalAmount = productsTotal + shippingCost;
 
   return (
@@ -476,14 +477,12 @@ export function Cart() {
               </div>
             )}
 
-            <div className={styles.summaryRow}>
-              <span className={styles.summaryLabel}>
-                {isTrelew ? 'Envío (Trelew)' : 'Envío (Tarifa fija — Gratis en Trelew)'}
-              </span>
-              <span className={isTrelew ? 'font-bold text-emerald-500' : styles.summaryValue}>
-                {isTrelew ? 'GRATIS' : formatCurrency(shippingCost)}
-              </span>
-            </div>
+            {shippingCost > 0 && (
+              <div className={styles.summaryRow}>
+                <span className={styles.summaryLabel}>Envío</span>
+                <span className={styles.summaryValue}>{formatCurrency(shippingCost)}</span>
+              </div>
+            )}
           </div>
           
           <hr className={styles.summaryDivider} />

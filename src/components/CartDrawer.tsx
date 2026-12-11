@@ -32,8 +32,9 @@ export function CartDrawer() {
     });
   }, [isOpen]);
 
+  const hasLocation = Boolean(userLocation?.localidad || userLocation?.ciudad || userLocation?.codigo_postal || userLocation?.postal_code);
   const isTrelew = isTrelewLocation(userLocation);
-  const shippingCost = isTrelew ? 0 : FLAT_SHIPPING_RATE_ARS;
+  const shippingCost = hasLocation && !isTrelew ? FLAT_SHIPPING_RATE_ARS : 0;
 
   // Prevent scrolling when drawer is open
   useEffect(() => {
@@ -183,18 +184,20 @@ export function CartDrawer() {
                 {items.length > 0 && (
                   <div className="border-t border-zinc-100 bg-zinc-50 px-6 py-6">
                     <div className="space-y-1.5 text-sm text-zinc-700">
-                      <div className="flex justify-between">
-                        <p>Subtotal</p>
-                        <p>{formatCurrency(total())}</p>
-                      </div>
-                      <div className="flex justify-between">
-                        <p>{isTrelew ? 'Envío (Trelew)' : 'Envío (Gratis en Trelew)'}</p>
-                        <p className={isTrelew ? 'font-bold text-emerald-600' : ''}>
-                          {isTrelew ? 'GRATIS' : formatCurrency(shippingCost)}
-                        </p>
-                      </div>
-                      <div className="flex justify-between text-base font-bold text-zinc-900 pt-2 border-t border-zinc-200">
-                        <p>Total</p>
+                      {shippingCost > 0 && (
+                        <>
+                          <div className="flex justify-between">
+                            <p>Subtotal</p>
+                            <p>{formatCurrency(total())}</p>
+                          </div>
+                          <div className="flex justify-between">
+                            <p>Envío</p>
+                            <p>{formatCurrency(shippingCost)}</p>
+                          </div>
+                        </>
+                      )}
+                      <div className={`flex justify-between text-base font-bold text-zinc-900 ${shippingCost > 0 ? 'pt-2 border-t border-zinc-200' : ''}`}>
+                        <p>{shippingCost > 0 ? 'Total' : 'Subtotal'}</p>
                         <p>{formatCurrency(total() + shippingCost)}</p>
                       </div>
                     </div>
